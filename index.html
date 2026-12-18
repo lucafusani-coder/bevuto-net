@@ -122,6 +122,10 @@ var SUPABASE_ANON = "sb_publishable_99dMHjYDXf1gnQ04FYJFow_NS8vPn7t";     // la 
   .m-facts b{color:var(--gold-soft);font-weight:600}
   .m-facts a{color:var(--gold-text);text-decoration:none}
   .m-sep{height:1px;background:var(--line);margin:18px 0}
+  .sharebtn{display:inline-flex;align-items:center;gap:9px;margin-top:14px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--parchment);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s,transform .1s}
+  .sharebtn svg{width:18px;height:18px}
+  .sharebtn:hover{background:var(--surface-2)}
+  .sharebtn:active{transform:scale(.97)}
   .m-ctitle{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
   .comment{border-left:2px solid var(--line);padding:2px 0 2px 12px;margin-bottom:14px}
   .comment .ca{font-weight:600;font-size:13.5px;color:var(--gold-soft)}
@@ -312,6 +316,7 @@ async function load(){
       (reacts||[]).forEach(function(r){ var o=state.reactions[r.wine_id]=state.reactions[r.wine_id]||{concordo:0,dissento:0}; if(r.tipo==='concordo')o.concordo++; else if(r.tipo==='dissento')o.dissento++; });
     }catch(re){ /* tabella reazioni non ancora creata: si continua senza */ }
     render();
+    openFromUrl();
   }catch(e){
     document.getElementById('content').innerHTML='<div class="warn">Impossibile caricare i dati. Controlla che URL e chiave siano corretti e che le tabelle esistano su Supabase.<br><small>'+esc(e.message)+'</small></div>';
   }
@@ -457,6 +462,7 @@ function openDetail(id){
     '<div class="m-name">'+esc(w.nome)+'</div>'+
     (w.fonte==='contributore'&&w.autore?'<div class="m-byline">proposto da '+esc(w.autore)+'</div>':'')+
     '<div class="m-facts">'+facts.join('')+'</div>'+
+    '<button class="sharebtn" onclick="shareWine(\''+w.id+'\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4"/></svg>Condividi questo vino</button>'+
     '<div class="m-sep"></div>'+
     '<div class="reactions" id="reactions"></div>'+
     '<div class="m-sep"></div>'+
@@ -471,7 +477,32 @@ function openDetail(id){
   renderComments(id);
   renderReactions(id);
   document.getElementById('overlay').classList.add('open');
+  try{ history.replaceState(null,'','?v='+encodeURIComponent(id)); }catch(e){}
   if(!(id in state.fotoCache)) loadDetailPhoto(id);
+}
+function openFromUrl(){
+  try{
+    var p=new URLSearchParams(location.search).get('v');
+    if(p && state.wines.some(function(x){return x.id===p;})) openDetail(p);
+  }catch(e){}
+}
+function shareWine(id){
+  var w=state.wines.find(function(x){return x.id===id;}); if(!w) return;
+  var url='https://bevuto.net/?v='+encodeURIComponent(id);
+  var titolo=(w.produttore?w.produttore+' ':'')+(w.nome||'');
+  var voto=(w.voto!=null)?(' — voto '+w.voto+'/100'):'';
+  var text=titolo+voto+' su Bevuto.net';
+  if(navigator.share){
+    navigator.share({title:'Bevuto.net', text:text, url:url}).catch(function(){});
+    return;
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(function(){ toast('Link copiato'); }, function(){ copyFallback(url); });
+  } else { copyFallback(url); }
+}
+function copyFallback(url){
+  try{ var ta=document.createElement('textarea'); ta.value=url; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); toast('Link copiato'); }
+  catch(e){ toast('Copia non riuscita'); }
 }
 async function loadDetailPhoto(id){
   var f=await fetchFoto(id); if(!f) return;
@@ -514,7 +545,7 @@ function renderComments(id){
     return '<div class="comment"><span class="ca">'+esc(c.autore||'Anonimo')+'</span><span class="cd">'+fmtDateTime(c.created_at)+'</span><div class="ct">'+esc(c.testo)+'</div></div>';
   }).join('');
 }
-function closeDetail(){ document.getElementById('overlay').classList.remove('open'); state.current=null; }
+function closeDetail(){ document.getElementById('overlay').classList.remove('open'); state.current=null; try{ history.replaceState(null,'',location.pathname); }catch(e){} }
 document.getElementById('overlay').addEventListener('click',function(e){ if(e.target.id==='overlay') closeDetail(); });
 
 async function sendComment(){
