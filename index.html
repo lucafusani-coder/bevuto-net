@@ -114,7 +114,8 @@ var SUPABASE_ANON = "sb_publishable_99dMHjYDXf1gnQ04FYJFow_NS8vPn7t";     // la 
   .m-photo{position:relative;width:100%;max-height:340px;aspect-ratio:16/10;background:#4f2816;overflow:hidden}
   .m-photo img{width:100%;height:100%;object-fit:cover}
   .m-photo .score{top:14px;right:14px}
-  .m-close{position:absolute;top:12px;left:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.88);color:var(--parchment);font-size:16px;cursor:pointer;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  .m-close{position:absolute;top:12px;left:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.92);color:#4A2110;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  .m-close svg{width:16px;height:16px}
   .m-body{padding:20px 22px 24px}
   .m-prod{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold-text)}
   .m-name{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:600;line-height:1.1;margin:2px 0 8px}
@@ -457,7 +458,7 @@ function openDetail(id){
   if(w.locale) facts.push('<span>'+esc(w.locale)+'</span>');
   if(w.lat!=null && w.lng!=null) facts.push('<a href="https://www.google.com/maps?q='+w.lat+','+w.lng+'" target="_blank" rel="noopener">Vedi su mappa ↗</a>');
   document.getElementById('modal').innerHTML=
-    '<div class="m-photo">'+photo+badge+'<button class="m-close" onclick="closeDetail()">✕</button></div>'+
+    '<div class="m-photo">'+photo+badge+'<button class="m-close" onclick="closeDetail()" aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'+
     '<div class="m-body">'+(w.fonte==='contributore'?'<div class="ctag-inline">Contributor</div>':'')+(w.produttore?'<div class="m-prod">'+esc(w.produttore)+'</div>':'')+
     '<div class="m-name">'+esc(w.nome)+'</div>'+
     (w.fonte==='contributore'&&w.autore?'<div class="m-byline">proposto da '+esc(w.autore)+'</div>':'')+
